@@ -1,0 +1,127 @@
+/**
+ * Domain types. These mirror what a future backend API should return —
+ * keep them stable so swapping the static data source for an API is a
+ * change inside src/services only.
+ */
+
+export interface ImageAsset {
+  src: string;
+  width: number;
+  height: number;
+  /** Tiny base64 placeholder shown while the real image loads. */
+  blurDataURL?: string;
+}
+
+export interface ProductImage extends ImageAsset {
+  alt: string;
+}
+
+export const SIZES = ["XS", "S", "M", "L", "XL", "XXL"] as const;
+export type StandardSize = (typeof SIZES)[number];
+
+export interface CustomMeasurements {
+  /** All values in inches. */
+  chest: number;
+  length: number;
+  shoulder: number;
+  sleeve: number;
+  note?: string;
+}
+
+export type SizeSelection =
+  | { kind: "standard"; size: StandardSize }
+  | { kind: "custom"; measurements: CustomMeasurements };
+
+export interface ProductColor {
+  name: string;
+  hex: string;
+}
+
+export interface Product {
+  id: string;
+  slug: string;
+  name: string;
+  /** Short line shown under the name on cards. */
+  tagline: string;
+  description: string;
+  /** Price in PKR (whole rupees). */
+  price: number;
+  /** Original price if on sale. */
+  compareAtPrice?: number;
+  color: ProductColor;
+  category: "t-shirts";
+  fit: string;
+  fabric: string;
+  gsm: number;
+  features: string[];
+  care: string[];
+  /** Main gallery images, first is the cover. */
+  images: ProductImage[];
+  /** Embroidery close-ups shown in the "Craft" section. */
+  details: ProductImage[];
+  /** Sizes currently out of stock. */
+  soldOutSizes: StandardSize[];
+  allowCustomSize: boolean;
+  badges: ("new" | "bestseller" | "limited")[];
+  /** ISO date — used for "Newest" sort. */
+  releasedAt: string;
+}
+
+export interface CartLine {
+  /** Stable key: productId + size selection. */
+  key: string;
+  productId: string;
+  selection: SizeSelection;
+  quantity: number;
+}
+
+/** A cart line joined with live catalogue data (price is never trusted from storage). */
+export interface ResolvedCartLine extends CartLine {
+  product: Product;
+  unitPrice: number;
+  lineTotal: number;
+}
+
+export interface CustomerDetails {
+  fullName: string;
+  phone: string;
+  email?: string;
+  city: string;
+  address: string;
+  postalCode?: string;
+  notes?: string;
+}
+
+export type OrderStatus =
+  "awaiting_payment" | "payment_sent" | "confirmed" | "shipped";
+
+export interface OrderLine {
+  productId: string;
+  slug: string;
+  name: string;
+  color: string;
+  image: string;
+  selection: SizeSelection;
+  quantity: number;
+  unitPrice: number;
+}
+
+export interface Order {
+  id: string;
+  createdAt: string;
+  status: OrderStatus;
+  customer: CustomerDetails;
+  lines: OrderLine[];
+  subtotal: number;
+  customSizingFee: number;
+  shipping: number;
+  total: number;
+}
+
+export interface BankAccount {
+  label: string;
+  bankName: string;
+  accountTitle: string;
+  accountNumber: string;
+  iban?: string;
+}
