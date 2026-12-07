@@ -1,0 +1,211 @@
+@import "tailwindcss";
+
+/* ─────────────────────────────────────────────────────────────
+   CHABEES design tokens
+   Black & white foundation + antique gold accent (from the zari
+   embroidery). Use these tokens — never hard-code hex values in
+   components.
+   ───────────────────────────────────────────────────────────── */
+@theme {
+  --color-ink: #0b0b0b;
+  --color-ink-soft: #2a2a2a;
+  --color-paper: #ffffff;
+  --color-bone: #f6f3ee;
+  --color-bone-dark: #ebe5db;
+  --color-line: #e6e1d8;
+  --color-muted: #6f6a63;
+  --color-gold: #a8834a;
+  --color-gold-light: #c9a96e;
+  --color-gold-dark: #7d602f;
+  --color-danger: #b42318;
+  --color-success: #2f6b3b;
+  --color-whatsapp: #1f7a4d;
+  --color-whatsapp-dark: #186540;
+
+  --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-cormorant), ui-serif, Georgia, serif;
+
+  --tracking-luxe: 0.28em;
+
+  --ease-luxe: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --animate-marquee: marquee 40s linear infinite;
+  --animate-fade-in: fade-in 0.6s var(--ease-luxe) both;
+
+  @keyframes marquee {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-50%);
+    }
+  }
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    scroll-behavior: smooth;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
+  body {
+    @apply bg-paper text-ink font-sans;
+  }
+
+  ::selection {
+    @apply bg-ink text-paper;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-gold;
+  }
+
+  /* Tailwind v4 resets buttons to the default cursor — restore a pointer on
+     everything clickable, and show "not-allowed" when disabled. */
+  button,
+  [role="button"],
+  [role="tab"],
+  [role="radio"],
+  summary,
+  select,
+  label:has(> input[type="radio"]),
+  label:has(> input[type="checkbox"]),
+  input[type="radio"],
+  input[type="checkbox"] {
+    cursor: pointer;
+  }
+  button:disabled,
+  [aria-disabled="true"],
+  select:disabled,
+  input:disabled {
+    cursor: not-allowed;
+  }
+
+  /* Lock page scroll while any modal dialog (drawer, modal) is open */
+  html:has(dialog[open]:modal) {
+    overflow: hidden;
+  }
+
+  input[type="number"]::-webkit-inner-spin-button,
+  input[type="number"]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+  input[type="number"] {
+    -moz-appearance: textfield;
+  }
+}
+
+@layer components {
+  /* Small uppercase label used everywhere (nav, eyebrows, buttons) */
+  .eyebrow {
+    @apply text-[0.7rem] font-semibold tracking-luxe uppercase;
+  }
+
+  /* ── Native <dialog> animations (Drawer + Modal) ───────────── */
+  dialog.ui-dialog {
+    @apply m-0 max-h-none max-w-none bg-transparent p-0;
+    transition:
+      opacity 0.35s var(--ease-luxe),
+      translate 0.45s var(--ease-luxe),
+      scale 0.35s var(--ease-luxe),
+      overlay 0.45s allow-discrete,
+      display 0.45s allow-discrete;
+  }
+  dialog.ui-dialog::backdrop {
+    background: rgb(11 11 11 / 0);
+    backdrop-filter: blur(0);
+    transition:
+      background 0.35s ease,
+      backdrop-filter 0.35s ease,
+      overlay 0.45s allow-discrete,
+      display 0.45s allow-discrete;
+  }
+  dialog.ui-dialog[open]::backdrop {
+    background: rgb(11 11 11 / 0.45);
+    backdrop-filter: blur(2px);
+  }
+  @starting-style {
+    dialog.ui-dialog[open]::backdrop {
+      background: rgb(11 11 11 / 0);
+      backdrop-filter: blur(0);
+    }
+  }
+
+  /* Drawer — slides from the right (or left) */
+  dialog.ui-drawer {
+    @apply inset-y-0 h-dvh w-full sm:w-[440px];
+    translate: 100% 0;
+  }
+  dialog.ui-drawer[data-side="right"] {
+    @apply right-0 left-auto;
+  }
+  dialog.ui-drawer[data-side="left"] {
+    @apply right-auto left-0;
+    translate: -100% 0;
+  }
+  dialog.ui-drawer[open] {
+    translate: 0 0;
+  }
+  @starting-style {
+    dialog.ui-drawer[open][data-side="right"] {
+      translate: 100% 0;
+    }
+    dialog.ui-drawer[open][data-side="left"] {
+      translate: -100% 0;
+    }
+  }
+
+  /* Modal — centered, fades & scales in */
+  dialog.ui-modal {
+    @apply inset-0 m-auto max-h-[90dvh] w-[calc(100%-2rem)];
+    opacity: 0;
+    scale: 0.97;
+  }
+  dialog.ui-modal[open] {
+    opacity: 1;
+    scale: 1;
+  }
+  @starting-style {
+    dialog.ui-modal[open] {
+      opacity: 0;
+      scale: 0.97;
+    }
+  }
+
+  /* Decorative gold rule with a centre diamond */
+  .ornament {
+    @apply flex items-center gap-3 text-gold;
+  }
+  .ornament::before,
+  .ornament::after {
+    content: "";
+    @apply h-px flex-1 bg-current opacity-50;
+  }
+}
+
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@utility container-page {
+  @apply mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-10;
+}
