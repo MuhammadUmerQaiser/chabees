@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, type ComponentProps, type ReactNode } from "react";
+import { ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const controlBase =
@@ -158,3 +159,59 @@ export function TextareaField({
     </FieldShell>
   );
 }
+
+type SelectFieldProps = Omit<ComponentProps<"select">, "id"> & {
+  label: string;
+  error?: string;
+  hint?: ReactNode;
+  optional?: boolean;
+  containerClassName?: string;
+};
+
+export function SelectField({
+  label,
+  error,
+  hint,
+  optional,
+  containerClassName,
+  className,
+  children,
+  ...props
+}: SelectFieldProps) {
+  return (
+    <FieldShell
+      label={label}
+      error={error}
+      hint={hint}
+      optional={optional}
+      className={containerClassName}
+    >
+      {({ id, describedBy, invalid }) => (
+        <div className="relative">
+          <select
+            id={id}
+            aria-invalid={invalid || undefined}
+            aria-describedby={describedBy}
+            className={cn(
+              controlBase,
+              "h-12 appearance-none pr-10",
+              invalid ? "border-danger" : "border-line",
+              className,
+            )}
+            {...props}
+          >
+            {children}
+          </select>
+          <ChevronDown
+            aria-hidden
+            className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-muted"
+          />
+        </div>
+      )}
+    </FieldShell>
+  );
+}
+
+/** Shared input styles, for composite controls built on FieldShell. */
+export const fieldControlClass = (invalid: boolean, extra?: string) =>
+  cn(controlBase, "h-12", invalid ? "border-danger" : "border-line", extra);

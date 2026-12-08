@@ -81,6 +81,7 @@
   [role="button"],
   [role="tab"],
   [role="radio"],
+  [role="option"],
   summary,
   select,
   label:has(> input[type="radio"]),
