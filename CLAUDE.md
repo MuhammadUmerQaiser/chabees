@@ -43,13 +43,15 @@ src/
   proxy.ts             (src/proxy.ts) admin auth guard + maintenance rewrite
   components/
     ui/                design-system primitives (Button, Field, Dialog, Badge, Price…)
-    layout/            Header, Footer, MobileMenu, SearchDialog, Logo
+    layout/            Header, Footer, MobileMenu, SearchDialog, Logo, StoreShell,
+                       StatusHero (split layout for maintenance / 404 / future status pages)
     product/           ProductImage, ProductCard, Gallery, Purchase panel, Favourites
     cart/ checkout/    drawer, line items, totals, checkout form, order confirmation
     home/ shop/ size/  page-specific sections
     motion/            MotionProvider, Reveal / Stagger
     admin/             AdminShell, Panel/StatCard/table styles, managers, ProductForm, ImagePicker
     track/             TrackOrder form + OrderTimeline
+    illustrations/     brand line-art SVGs (hoop, stitch, gears) — build new ones from parts.tsx
   config/              site.ts (brand, contact, BANK DETAILS, shipping, fees), navigation.ts
   data/                products.ts, size-chart.ts, content.ts (FAQ/policies), generated/
   services/            catalog.ts, orders.ts  ← the ONLY data-access layer (backend swap point)
