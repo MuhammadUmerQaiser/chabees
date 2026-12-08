@@ -172,6 +172,15 @@ export function OrderConfirmation() {
               {order.customer.phone}
             </address>
           </div>
+          <ButtonLink
+            href={`/track?id=${encodeURIComponent(order.id)}`}
+            variant="outline"
+            size="sm"
+            fullWidth
+            className="mt-6"
+          >
+            Track this order
+          </ButtonLink>
         </aside>
       </div>
     </div>

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, Heart, Package } from "lucide-react";
+import { ArrowRight, Heart, Package, Truck } from "lucide-react";
 import { mainNav } from "@/config/navigation";
 import { siteConfig } from "@/config/site";
 import { Drawer } from "@/components/ui/dialog";
@@ -49,6 +49,13 @@ export function MobileMenu({
             className="flex items-center gap-2 bg-bone px-4 py-4 text-sm font-semibold"
           >
             <Package className="size-4 text-gold" /> My orders
+          </Link>
+          <Link
+            href="/track"
+            onNavigate={onClose}
+            className="col-span-2 flex items-center gap-2 bg-bone px-4 py-4 text-sm font-semibold"
+          >
+            <Truck className="size-4 text-gold" /> Track an order
           </Link>
         </div>
         <div className="mt-10 flex items-center gap-5 text-muted">

@@ -14,6 +14,7 @@ export const footerNav = [
       { label: "New arrivals", href: "/shop?sort=newest" },
       { label: "Favourites", href: "/favorites" },
       { label: "My orders", href: "/orders" },
+      { label: "Track order", href: "/track" },
     ],
   },
   {

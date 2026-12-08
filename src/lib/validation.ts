@@ -79,6 +79,31 @@ export const checkoutSchema = z.object({
     .transform((v) => (v ? v : undefined)),
 });
 
+/** "+92 300-1234567" / "0092300…" / "0300 1234567" → "03001234567". */
+export function normalizePhone(value: string): string {
+  const digits = value.replace(/[\s-]/g, "");
+  return digits.replace(/^(?:\+92|0092)/, "0");
+}
+
+export const trackOrderSchema = z.object({
+  orderId: z
+    .string()
+    .trim()
+    .toUpperCase()
+    .regex(
+      /^CHB-\d{6}-[A-Z0-9]{4}$/,
+      "Enter the order number, e.g. CHB-261208-7KQ4",
+    ),
+  phone: z
+    .string()
+    .trim()
+    .transform(normalizePhone)
+    .refine(
+      (v) => /^03\d{9}$/.test(v),
+      "Enter the mobile number used at checkout",
+    ),
+});
+
 export type CheckoutInput = z.input<typeof checkoutSchema>;
 export type CheckoutData = z.output<typeof checkoutSchema>;
 
