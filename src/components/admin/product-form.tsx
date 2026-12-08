@@ -2,7 +2,11 @@
 
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
-import { attributeValueSchema, productFormSchema } from "@/lib/admin/schemas";
+import {
+  attributeValueSchema,
+  categorySchema,
+  productFormSchema,
+} from "@/lib/admin/schemas";
 import { fieldErrors } from "@/lib/validation";
 import { slugify } from "@/lib/utils";
 import { useAdminStore } from "@/store/admin";
@@ -16,8 +20,8 @@ import {
   type StandardSize,
 } from "@/types";
 import { Button, ButtonLink } from "@/components/ui/button";
-import { CreatableSelect } from "@/components/ui/creatable-select";
-import { InputField, SelectField, TextareaField } from "@/components/ui/field";
+import { InputField, TextareaField } from "@/components/ui/field";
+import { Select } from "@/components/ui/select";
 import { badgeLabels } from "@/components/ui/badge";
 import { Toggle } from "@/components/ui/toggle";
 import { Panel } from "./admin-ui";
@@ -69,6 +73,11 @@ function toFormState(p: AdminProduct | undefined, categoryId: string): FormState
   };
 }
 
+const STATUS_OPTIONS = [
+  { value: "active", label: "Active" },
+  { value: "draft", label: "Draft" },
+];
+
 const ATTRIBUTE_FIELDS: { kind: AttributeKind; label: string; hint: string }[] = [
   { kind: "embroidery", label: "Embroidery", hint: "Technique or style of the threadwork." },
   { kind: "fabric", label: "Fabric", hint: "Shown on the product page." },
@@ -83,6 +92,7 @@ export function ProductForm({ product }: { product?: AdminProduct }) {
   const products = useAdminStore((s) => s.products);
   const saveProduct = useAdminStore((s) => s.saveProduct);
   const addAttribute = useAdminStore((s) => s.addAttribute);
+  const addCategory = useAdminStore((s) => s.addCategory);
 
   const [values, setValues] = useState(() =>
     toFormState(product, categories[0]?.id ?? ""),
@@ -104,6 +114,16 @@ export function ProductForm({ product }: { product?: AdminProduct }) {
     onChange: (e: { target: { value: string } }) => set(key, e.target.value as never),
     error: errors[key],
   });
+
+  /** Inline "Add new category" from the dropdown. */
+  function createCategory(name: string) {
+    const slug = slugify(name);
+    const existing = categories.find((c) => c.slug === slug);
+    if (existing) return existing.id;
+    const category = addCategory({ name, slug });
+    toast(`Category “${name}” added`, { tone: "success" });
+    return category.id;
+  }
 
   function onSubmit(e: FormEvent) {
     e.preventDefault();
@@ -175,9 +195,11 @@ export function ProductForm({ product }: { product?: AdminProduct }) {
 
         <Panel title="Details" bodyClassName="grid gap-5 sm:grid-cols-2">
           {ATTRIBUTE_FIELDS.map(({ kind, label, hint }) => (
-            <CreatableSelect
+            <Select
               key={kind}
               label={label}
+              noun={label.toLowerCase()}
+              placeholder={`Choose ${label.toLowerCase()}…`}
               value={values[kind]}
               options={attributes[kind]}
               onChange={(v) => set(kind, v)}
@@ -186,6 +208,7 @@ export function ProductForm({ product }: { product?: AdminProduct }) {
                 toast(`Added “${v}” to ${label.toLowerCase()} options`, {
                   tone: "success",
                 });
+                return v;
               }}
               validateNew={(v) => {
                 const r = attributeValueSchema.safeParse(v);
@@ -251,30 +274,31 @@ export function ProductForm({ product }: { product?: AdminProduct }) {
 
       <div className="flex min-w-0 flex-col gap-6 lg:sticky lg:top-8 lg:self-start">
         <Panel title="Publish" bodyClassName="flex flex-col gap-5">
-          <SelectField
+          <Select
             label="Status"
             value={values.status}
-            onChange={(e) => set("status", e.target.value as FormState["status"])}
+            options={STATUS_OPTIONS}
+            onChange={(v) => set("status", v as FormState["status"])}
             hint={
               values.status === "draft"
                 ? "Hidden from the store."
                 : "Visible in the store."
             }
-          >
-            <option value="active">Active</option>
-            <option value="draft">Draft</option>
-          </SelectField>
-          <SelectField
+          />
+          <Select
             label="Category"
-            {...text("categoryId")}
-            onChange={(e) => set("categoryId", e.target.value)}
-          >
-            {categories.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.name}
-              </option>
-            ))}
-          </SelectField>
+            noun="category"
+            placeholder="Choose category…"
+            value={values.categoryId}
+            options={categories.map((c) => ({ value: c.id, label: c.name }))}
+            onChange={(v) => set("categoryId", v)}
+            onCreate={createCategory}
+            validateNew={(name) => {
+              const r = categorySchema.safeParse({ name, slug: slugify(name) });
+              return r.success ? undefined : r.error.issues[0]?.message;
+            }}
+            error={errors.categoryId}
+          />
           <fieldset className="flex flex-col gap-2">
             <legend className="mb-2 text-[0.7rem] font-semibold tracking-[0.16em] uppercase">
               Labels

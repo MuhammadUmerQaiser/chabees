@@ -38,6 +38,7 @@ store and is hidden from search engines.
 - **Orders:** change status, add courier tracking and private notes, and contact the customer.
 - **Products:** add, edit and delete products, upload photos, set stock per size, and save as draft or active.
 - **Inventory, Categories, Attributes:** manage stock and categories. Embroidery, fabric and fit dropdowns let you add a new option on the spot.
+- **Photos:** the first photo is the cover — use **Set as cover** or the arrows to reorder.
 - **Settings:** maintenance mode and low-stock alerts.
 
 > **Static mode:** until a backend is connected, admin changes are saved in the

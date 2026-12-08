@@ -11,7 +11,8 @@ import { useUIStore } from "@/store/ui";
 import { ORDER_STATUSES, type Order, type OrderStatus } from "@/types";
 import { Button, ExternalButtonLink } from "@/components/ui/button";
 import { Drawer } from "@/components/ui/dialog";
-import { InputField, SelectField, TextareaField } from "@/components/ui/field";
+import { InputField, TextareaField } from "@/components/ui/field";
+import { Select } from "@/components/ui/select";
 import { WhatsAppIcon } from "@/components/ui/social-icons";
 import { TotalsList } from "@/components/cart/order-summary";
 import { orderStatusMeta } from "@/components/checkout/order-status";
@@ -86,22 +87,21 @@ function OrderDetails({ order, onClose }: { order: Order; onClose: () => void })
   return (
     <div className="flex flex-col gap-8 px-5 py-6 sm:px-6">
       <section className="flex flex-col gap-3">
-        <SelectField
+        <Select
           label="Status"
           value={order.status}
-          onChange={(e) => {
-            const next = e.target.value as OrderStatus;
+          options={ORDER_STATUSES.map((s) => ({
+            value: s,
+            label: orderStatusMeta[s].label,
+          }))}
+          onChange={(v) => {
+            const next = v as OrderStatus;
+            if (next === order.status) return;
             setStatus(order.id, next);
             toast(`Status: ${orderStatusMeta[next].label}`, { tone: "success" });
           }}
           hint={orderStatusMeta[order.status].description}
-        >
-          {ORDER_STATUSES.map((s) => (
-            <option key={s} value={s}>
-              {orderStatusMeta[s].label}
-            </option>
-          ))}
-        </SelectField>
+        />
         <p className="text-xs text-muted">
           Placed {formatDateTime(order.createdAt)}
         </p>
