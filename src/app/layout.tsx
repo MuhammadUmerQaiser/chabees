@@ -1,10 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Cormorant_Garamond, Manrope } from "next/font/google";
 import { siteConfig } from "@/config/site";
-import { AnnouncementBar } from "@/components/layout/announcement-bar";
-import { Footer } from "@/components/layout/footer";
-import { Header } from "@/components/layout/header";
-import { CartDrawer } from "@/components/cart/cart-drawer";
 import { MotionProvider } from "@/components/motion/motion-provider";
 import { StoreHydration } from "@/components/providers/store-hydration";
 import { Toaster } from "@/components/ui/toaster";
@@ -79,13 +75,7 @@ export default function RootLayout({
           Skip to content
         </a>
         <MotionProvider>
-          <AnnouncementBar />
-          <Header />
-          <main id="main" className="flex-1">
-            {children}
-          </main>
-          <Footer />
-          <CartDrawer />
+          {children}
           <Toaster />
         </MotionProvider>
         <StoreHydration />
