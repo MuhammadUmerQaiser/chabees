@@ -1,7 +1,15 @@
 "use client";
 
 import { useId, useState, type ChangeEvent } from "react";
-import { Check, ImagePlus, Images, Star, X } from "lucide-react";
+import {
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  ImagePlus,
+  Images,
+  Star,
+  X,
+} from "lucide-react";
 import { resizeImageFile, UploadError } from "@/lib/admin/image-upload";
 import { cn } from "@/lib/utils";
 import { getImageLibrary } from "@/services/catalog";
@@ -74,6 +82,14 @@ export function ImagePicker({
   const makeCover = (i: number) =>
     onChange([images[i], ...images.filter((_, j) => j !== i)]);
   const remove = (i: number) => onChange(images.filter((_, j) => j !== i));
+  /** Swap a photo with its neighbour (dir -1 = left, 1 = right). */
+  const move = (i: number, dir: -1 | 1) => {
+    const j = i + dir;
+    if (j < 0 || j >= images.length) return;
+    const next = [...images];
+    [next[i], next[j]] = [next[j], next[i]];
+    onChange(next);
+  };
   const inUse = new Set(images.map((img) => img.src));
 
   return (
@@ -82,34 +98,66 @@ export function ImagePicker({
         className="grid grid-cols-3 gap-3 sm:grid-cols-4"
         aria-describedby={error ? errorId : undefined}
       >
-        {images.map((img, i) => (
-          <li key={`${img.src.slice(-40)}-${i}`} className="relative aspect-4/5">
-            <ProductImage image={img} sizes="160px" fit="contain" />
-            {i === 0 && (
-              <span className="absolute top-1.5 left-1.5 bg-ink px-1.5 py-0.5 text-[0.55rem] font-bold tracking-[0.16em] text-paper uppercase">
-                Cover
-              </span>
-            )}
-            <div className="absolute top-1 right-1 flex flex-col gap-1">
+        {images.map((img, i) => {
+          const isCover = i === 0;
+          return (
+            <li
+              key={`${img.src.slice(-40)}-${i}`}
+              className={cn(
+                "relative aspect-4/5 overflow-hidden border",
+                isCover ? "border-gold ring-1 ring-gold" : "border-line",
+              )}
+            >
+              <ProductImage image={img} sizes="180px" fit="contain" />
+
+              {isCover && (
+                <span className="absolute top-2 left-2 flex items-center gap-1 bg-gold px-2 py-1 text-[0.55rem] font-bold tracking-[0.16em] text-paper uppercase">
+                  <Star className="size-3 fill-current" aria-hidden /> Cover
+                </span>
+              )}
               <IconButton
-                label="Remove photo"
+                label={`Remove photo ${i + 1}`}
                 onClick={() => remove(i)}
-                className="size-8 bg-paper/90 hover:bg-paper"
+                className="absolute top-1.5 right-1.5 size-8 bg-paper/90 shadow-sm hover:bg-paper hover:text-danger"
               >
                 <X className="size-4" />
               </IconButton>
-              {i > 0 && (
+
+              {/* Order + cover controls */}
+              <div className="absolute inset-x-0 bottom-0 flex items-center border-t border-line bg-paper/95 backdrop-blur">
                 <IconButton
-                  label="Make cover photo"
-                  onClick={() => makeCover(i)}
-                  className="size-8 bg-paper/90 hover:bg-paper"
+                  label={`Move photo ${i + 1} left`}
+                  onClick={() => move(i, -1)}
+                  disabled={i === 0}
+                  className="size-8 shrink-0 rounded-none hover:bg-bone"
                 >
-                  <Star className="size-4" />
+                  <ChevronLeft className="size-4" />
                 </IconButton>
-              )}
-            </div>
-          </li>
-        ))}
+                {isCover ? (
+                  <span className="flex-1 text-center text-[0.6rem] font-bold tracking-[0.14em] text-gold-dark uppercase">
+                    Cover photo
+                  </span>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => makeCover(i)}
+                    className="h-8 flex-1 text-[0.6rem] font-bold tracking-[0.14em] uppercase transition-colors hover:bg-bone hover:text-gold-dark"
+                  >
+                    Set as cover
+                  </button>
+                )}
+                <IconButton
+                  label={`Move photo ${i + 1} right`}
+                  onClick={() => move(i, 1)}
+                  disabled={i === images.length - 1}
+                  className="size-8 shrink-0 rounded-none hover:bg-bone"
+                >
+                  <ChevronRight className="size-4" />
+                </IconButton>
+              </div>
+            </li>
+          );
+        })}
         {room > 0 && (
           <li className="flex aspect-4/5 flex-col gap-2">
             <label
@@ -147,7 +195,7 @@ export function ImagePicker({
         </p>
       ) : (
         <p className="text-xs text-muted">
-          First photo is the cover. Up to {MAX_IMAGES} photos — uploads are
+          The first photo is the cover — use “Set as cover” or the arrows to reorder. Up to {MAX_IMAGES} photos — uploads are
           resized and stripped of location data.
         </p>
       )}
