@@ -10,7 +10,7 @@ import { SIZES } from "@/types";
 // Strip control characters & angle brackets; keep it plain text.
 const SAFE_TEXT = /^[^<>\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]*$/;
 
-const safeText = (max: number) =>
+export const safeText = (max: number) =>
   z
     .string()
     .trim()

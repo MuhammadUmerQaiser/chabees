@@ -1,5 +1,6 @@
+import { imageManifest } from "@/data/generated/image-manifest";
 import { products } from "@/data/products";
-import type { Product } from "@/types";
+import type { ImageAsset, Product } from "@/types";
 
 /**
  * Catalogue service — the ONLY place pages read product data from.
@@ -38,4 +39,17 @@ export async function getRelatedProducts(
  */
 export function findProductById(id: string): Product | undefined {
   return products.find((p) => p.id === id);
+}
+
+/** Synchronous snapshot of the catalogue (seeds the static admin panel). */
+export function getCatalogSnapshot(): Product[] {
+  return products;
+}
+
+/**
+ * Photos available to the admin's image picker.
+ * TODO(backend): list uploaded media from the CDN/storage bucket instead.
+ */
+export function getImageLibrary(): (ImageAsset & { key: string })[] {
+  return Object.entries(imageManifest).map(([key, asset]) => ({ key, ...asset }));
 }

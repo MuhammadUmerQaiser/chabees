@@ -152,3 +152,43 @@ export interface BankAccount {
   accountNumber: string;
   iban?: string;
 }
+
+/* ───────────────────────── Admin ───────────────────────── */
+
+export interface Category {
+  id: string;
+  name: string;
+  slug: string;
+  description?: string;
+}
+
+export type ProductStatus = "active" | "draft";
+export type ProductBadge = Product["badges"][number];
+
+/** Values the admin picks from dropdowns (and can extend on the fly). */
+export const ATTRIBUTE_KINDS = ["embroidery", "fabric", "fit"] as const;
+export type AttributeKind = (typeof ATTRIBUTE_KINDS)[number];
+
+/** Product as managed in the admin panel (stock per size, draft status). */
+export interface AdminProduct {
+  id: string;
+  slug: string;
+  name: string;
+  tagline: string;
+  description: string;
+  price: number;
+  compareAtPrice?: number;
+  categoryId: string;
+  color: ProductColor;
+  fit: string;
+  fabric: string;
+  embroidery: string;
+  gsm: number;
+  images: ProductImage[];
+  stock: Record<StandardSize, number>;
+  allowCustomSize: boolean;
+  badges: ProductBadge[];
+  status: ProductStatus;
+  createdAt: string;
+  updatedAt: string;
+}
