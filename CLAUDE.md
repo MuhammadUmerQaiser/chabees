@@ -126,8 +126,9 @@ Not delivered yet — `components/layout/logo.tsx` renders a text wordmark and
   (`lib/admin/schemas.ts`). It does NOT change the live store; "Export JSON" hands it over.
   Admin order actions edit the orders store on that browser only. Always show
   `<StaticModeNotice>` on admin screens until the backend exists.
-- **Dropdowns that can grow** (embroidery, fabric, fit) use `<CreatableSelect>` from
-  `components/ui` — reuse it for any future "pick or add" field.
+- **Dropdowns:** every dropdown uses `<Select>` (`components/ui/select.tsx`) — never a
+  native `<select>`, so they all look the same. Pass `onCreate` (+ `noun`, `validateNew`)
+  to show the inline "Add new …" row (embroidery, fabric, fit, category).
 - **Maintenance:** `MAINTENANCE_MODE=on` env var → proxy rewrites the store to
   `/maintenance` (signed-in admin still sees the store). Redeploy after changing it.
 
