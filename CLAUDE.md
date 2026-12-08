@@ -36,6 +36,11 @@ Always run `typecheck`, `lint` and `build` after changes.
 ```
 src/
   app/                 routes (thin — compose components, set metadata)
+    (store)/           storefront routes — layout adds header/footer (StoreShell)
+    admin/             login (public) + (panel)/ dashboard, orders, products, inventory,
+                       categories, attributes, settings — own shell, noindex
+    maintenance/       shown to shoppers when MAINTENANCE_MODE=on
+  proxy.ts             (src/proxy.ts) admin auth guard + maintenance rewrite
   components/
     ui/                design-system primitives (Button, Field, Dialog, Badge, Price…)
     layout/            Header, Footer, MobileMenu, SearchDialog, Logo
@@ -43,10 +48,12 @@ src/
     cart/ checkout/    drawer, line items, totals, checkout form, order confirmation
     home/ shop/ size/  page-specific sections
     motion/            MotionProvider, Reveal / Stagger
+    admin/             AdminShell, Panel/StatCard/table styles, managers, ProductForm, ImagePicker
+    track/             TrackOrder form + OrderTimeline
   config/              site.ts (brand, contact, BANK DETAILS, shipping, fees), navigation.ts
   data/                products.ts, size-chart.ts, content.ts (FAQ/policies), generated/
   services/            catalog.ts, orders.ts  ← the ONLY data-access layer (backend swap point)
-  store/               zustand: cart, favorites, orders (persisted), ui (transient)
+  store/               zustand: cart, favorites, orders, admin (persisted), ui (transient)
   hooks/               use-cart, use-favorite, use-hydrated, use-copy-to-clipboard, use-scrolled
   lib/                 utils (cn, formatPrice), validation (zod), pricing, sizing, order, search
   types/               domain types (mirror the future API shape)
@@ -105,6 +112,33 @@ announcement bar. Values marked `TODO` are placeholders that must be replaced be
 Not delivered yet — `components/layout/logo.tsx` renders a text wordmark and
 `src/app/icon.svg` a placeholder favicon. Swap both when the logo arrives.
 
+## Admin panel (/admin)
+- **Auth:** single password. `ADMIN_PASSWORD` (≥10 chars) + `ADMIN_SESSION_SECRET` (≥32 chars)
+  env vars — `.env.local` locally, Vercel env vars in production (see `.env.example`).
+  Login is a Server Action (`app/admin/actions.ts`): constant-time compare, best-effort
+  rate limit, HMAC-signed httpOnly/SameSite=Strict cookie, 8h. `src/proxy.ts` guards every
+  `/admin/*` route — never add an admin route outside `app/admin/`. Admin pages are not
+  linked from the store and send `noindex`.
+- **STATIC MODE:** admin data (products, categories, attributes, stock) lives in the
+  `chabees-admin` localStorage store, seeded from the catalogue and validated on rehydrate
+  (`lib/admin/schemas.ts`). It does NOT change the live store; "Export JSON" hands it over.
+  Admin order actions edit the orders store on that browser only. Always show
+  `<StaticModeNotice>` on admin screens until the backend exists.
+- **Dropdowns that can grow** (embroidery, fabric, fit) use `<CreatableSelect>` from
+  `components/ui` — reuse it for any future "pick or add" field.
+- **Maintenance:** `MAINTENANCE_MODE=on` env var → proxy rewrites the store to
+  `/maintenance` (signed-in admin still sees the store). Redeploy after changing it.
+
+## Order tracking (/track)
+Order number + checkout phone must BOTH match (`trackOrderSchema`, `normalizePhone`).
+Statuses and copy live in `ORDER_STATUSES` (types) + `orderStatusMeta`
+(`components/checkout/order-status.tsx`); each change is appended to `order.history`.
+Static mode: lookup runs against the browser's own orders (`services/orders.trackOrder`).
+
 ## Future backend
 Replace function bodies in `src/services/catalog.ts` and `src/services/orders.ts`
-(signatures stay). Orders currently live only in the customer's browser + WhatsApp.
+(signatures stay), then swap the admin store actions for API calls (types in `src/types`
+already match), move login rate-limiting to a shared store, image uploads to a CDN
+(`lib/admin/image-upload.ts`), and maintenance mode to a DB flag. Every write must be
+re-validated server-side with the same zod schemas. Orders currently live only in the
+customer's browser + WhatsApp.
