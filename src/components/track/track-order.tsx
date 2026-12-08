@@ -51,7 +51,6 @@ export function TrackOrder() {
   const params = useSearchParams();
   const hydrated = useHydrated();
   const orders = useOrdersStore((s) => s.orders);
-  const recent = orders.slice(0, 4);
   const inputId = useId();
   const [value, setValue] = useState(params.get("id") ?? "");
   const [error, setError] = useState<string>();
@@ -152,27 +151,6 @@ export function TrackOrder() {
             </p>
           )}
         </form>
-
-        {hydrated && recent.length > 0 && (
-          <div className="mt-6 flex flex-wrap items-center justify-center gap-2">
-            <span className="text-xs text-muted">Your recent orders:</span>
-            {recent.map((o) => (
-              <button
-                key={o.id}
-                type="button"
-                onClick={() => void lookup(o.id)}
-                className={cn(
-                  "border px-3 py-1.5 text-xs font-semibold tracking-wide transition-colors",
-                  result.kind === "found" && result.order.id === o.id
-                    ? "border-ink bg-ink text-paper"
-                    : "border-line bg-paper hover:border-ink",
-                )}
-              >
-                {o.id}
-              </button>
-            ))}
-          </div>
-        )}
       </div>
 
       <div aria-live="polite" className="min-w-0">
