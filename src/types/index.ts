@@ -52,6 +52,8 @@ export interface Product {
   category: "t-shirts";
   fit: string;
   fabric: string;
+  /** Embroidery style / technique, e.g. "Hand tilla". */
+  embroidery: string;
   gsm: number;
   features: string[];
   care: string[];
@@ -92,8 +94,28 @@ export interface CustomerDetails {
   notes?: string;
 }
 
-export type OrderStatus =
-  "awaiting_payment" | "payment_sent" | "confirmed" | "shipped";
+/** Order lifecycle, in the order it normally happens. */
+export const ORDER_STATUSES = [
+  "awaiting_payment",
+  "payment_sent",
+  "confirmed",
+  "processing",
+  "shipped",
+  "delivered",
+  "cancelled",
+] as const;
+export type OrderStatus = (typeof ORDER_STATUSES)[number];
+
+export interface OrderEvent {
+  status: OrderStatus;
+  /** ISO date. */
+  at: string;
+}
+
+export interface ShipmentInfo {
+  courier: string;
+  trackingNumber: string;
+}
 
 export interface OrderLine {
   productId: string;
@@ -116,6 +138,11 @@ export interface Order {
   customSizingFee: number;
   shipping: number;
   total: number;
+  /** Status changes, oldest first. Older orders may not have it. */
+  history?: OrderEvent[];
+  shipment?: ShipmentInfo;
+  /** Private note, only shown in the admin panel. */
+  adminNote?: string;
 }
 
 export interface BankAccount {

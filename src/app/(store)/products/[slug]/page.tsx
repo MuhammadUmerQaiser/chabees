@@ -181,6 +181,9 @@ export default async function ProductPage({ params }: Props) {
                     <strong>Fabric:</strong> {product.fabric}, {product.gsm} GSM
                   </li>
                   <li>
+                    <strong>Embroidery:</strong> {product.embroidery}
+                  </li>
+                  <li>
                     <strong>Fit:</strong> {product.fit} — size down for a closer
                     fit
                   </li>

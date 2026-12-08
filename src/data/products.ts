@@ -37,6 +37,7 @@ export const products: Product[] = [
     category: "t-shirts",
     fit: "Oversized",
     fabric: "100% combed cotton, enzyme washed",
+    embroidery: "Hand-guided machine embroidery",
     gsm: 240,
     features: [...COMMON_FEATURES, "Large back embroidery + chest motif"],
     care: COMMON_CARE,
@@ -73,6 +74,7 @@ export const products: Product[] = [
     category: "t-shirts",
     fit: "Oversized",
     fabric: "100% combed cotton, garment dyed",
+    embroidery: "Hand-guided machine embroidery",
     gsm: 240,
     features: [...COMMON_FEATURES, "Asymmetric chest embroidery"],
     care: COMMON_CARE,
@@ -101,6 +103,7 @@ export const products: Product[] = [
     category: "t-shirts",
     fit: "Relaxed",
     fabric: "100% combed cotton, textured knit",
+    embroidery: "Hand-guided machine embroidery",
     gsm: 220,
     features: [
       ...COMMON_FEATURES.slice(1),
@@ -135,6 +138,7 @@ export const products: Product[] = [
     category: "t-shirts",
     fit: "Relaxed",
     fabric: "100% combed cotton, textured knit",
+    embroidery: "Hand-guided machine embroidery",
     gsm: 230,
     features: [
       ...COMMON_FEATURES.slice(1),
@@ -170,6 +174,7 @@ export const products: Product[] = [
     category: "t-shirts",
     fit: "Relaxed",
     fabric: "100% combed cotton, ribbed texture",
+    embroidery: "Tone-on-tone tilla",
     gsm: 220,
     features: [
       ...COMMON_FEATURES.slice(1),
