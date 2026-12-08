@@ -130,7 +130,9 @@ Not delivered yet — `components/layout/logo.tsx` renders a text wordmark and
   `/maintenance` (signed-in admin still sees the store). Redeploy after changing it.
 
 ## Order tracking (/track)
-Order number + checkout phone must BOTH match (`trackOrderSchema`, `normalizePhone`).
+Order number only (`trackOrderSchema` — case/space-insensitive); `/track?id=…` auto-tracks.
+Because the number alone unlocks the page, it must never show the address, phone or email,
+and a backend endpoint must be rate-limited and return only the tracking fields.
 Statuses and copy live in `ORDER_STATUSES` (types) + `orderStatusMeta`
 (`components/checkout/order-status.tsx`); each change is appended to `order.history`.
 Static mode: lookup runs against the browser's own orders (`services/orders.trackOrder`).

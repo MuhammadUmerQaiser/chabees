@@ -16,10 +16,10 @@ export default function TrackPage() {
       <PageHeader
         eyebrow="Order status"
         title="Track your order"
-        description="Enter your order number and the mobile number you used at checkout."
+        description="Enter your order number to see exactly where your tee is."
       />
-      <div className="container-page max-w-5xl py-12 sm:py-16">
-        <Suspense fallback={<Skeleton className="h-80" />}>
+      <div className="container-page py-12 sm:py-16">
+        <Suspense fallback={<Skeleton className="mx-auto h-24 max-w-2xl" />}>
           <TrackOrder />
         </Suspense>
       </div>

@@ -27,7 +27,7 @@ and the site URL (or set `NEXT_PUBLIC_SITE_URL`).
 There is no backend yet, so **orders reach you only through that WhatsApp/email message**.
 Orders are also saved in the customer's own browser (“My orders”).
 
-Customers can follow their order at **/track** (order number + phone number).
+Customers can follow their order at **/track** with just their order number.
 
 ## Admin panel
 

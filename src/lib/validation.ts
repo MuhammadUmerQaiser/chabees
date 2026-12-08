@@ -85,22 +85,19 @@ export function normalizePhone(value: string): string {
   return digits.replace(/^(?:\+92|0092)/, "0");
 }
 
+/** Tracking needs only the order number (case-insensitive, spaces ignored). */
 export const trackOrderSchema = z.object({
   orderId: z
     .string()
-    .trim()
-    .toUpperCase()
-    .regex(
-      /^CHB-\d{6}-[A-Z0-9]{4}$/,
-      "Enter the order number, e.g. CHB-261208-7KQ4",
-    ),
-  phone: z
-    .string()
-    .trim()
-    .transform(normalizePhone)
-    .refine(
-      (v) => /^03\d{9}$/.test(v),
-      "Enter the mobile number used at checkout",
+    .transform((v) => v.replace(/\s/g, "").toUpperCase())
+    .pipe(
+      z
+        .string()
+        .min(1, "Enter your order number")
+        .regex(
+          /^CHB-\d{6}-[A-Z0-9]{4}$/,
+          "That doesn't look right — it's like CHB-261208-7KQ4",
+        ),
     ),
 });
 

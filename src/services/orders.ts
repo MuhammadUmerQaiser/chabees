@@ -1,4 +1,3 @@
-import { normalizePhone } from "@/lib/validation";
 import { useOrdersStore } from "@/store/orders";
 import type { Order } from "@/types";
 
@@ -21,20 +20,17 @@ export async function submitOrder(order: Order): Promise<void> {
 }
 
 /**
- * Order tracking lookup — the backend integration point for /track.
+ * Order tracking lookup by order number — the backend integration point
+ * for /track.
  *
  * Static mode: orders only exist in the browser they were placed from, so
- * this searches the local order history. Both the order number AND the
- * phone number must match, so a guessed order number reveals nothing.
+ * this searches the local order history.
  *
- * TODO(backend): GET /api/orders/track?id=…&phone=… (rate-limited) and
- * return the same Order shape.
+ * TODO(backend): GET /api/orders/track?id=… — rate-limit it per IP and
+ * return only what the tracking page shows (status, history, shipment,
+ * items, total). NEVER return the address, phone or email, because
+ * anyone with the order number can call it.
  */
-export async function trackOrder(
-  orderId: string,
-  phone: string,
-): Promise<Order | null> {
-  const order = useOrdersStore.getState().orders.find((o) => o.id === orderId);
-  if (!order || normalizePhone(order.customer.phone) !== phone) return null;
-  return order;
+export async function trackOrder(orderId: string): Promise<Order | null> {
+  return useOrdersStore.getState().orders.find((o) => o.id === orderId) ?? null;
 }
